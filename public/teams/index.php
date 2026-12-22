@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../../src/db.php';
 require __DIR__ . '/../../src/helpers.php';
+require_once __DIR__ . '/../../src/auth.php';
 
 $perPage = 10;
 $page    = max(1, (int)($_GET['page'] ?? 1));
@@ -47,7 +48,10 @@ require __DIR__ . '/../../src/header.php';
 <form method="get">
   <input name="q" value="<?= h($q) ?>" placeholder="Пошук за назвою, містом або стадіоном…" style="width:300px">
   <button class="btn" type="submit">Знайти</button>
-  <a class="btn light" href="create.php">+ Додати команду</a>
+  <?php $canEdit = in_array((current_user()['role'] ?? ''), ['editor', 'admin'], true); ?>
+<?php if ($canEdit): ?>
+<a class="btn light" href="create.php">+ Додати команду</a>
+<?php endif; ?>
 </form>
 
 <table>
@@ -59,13 +63,15 @@ require __DIR__ . '/../../src/header.php';
     <td><?= h((string)$t['city']) ?></td>
     <td><?= h((string)($t['stadium_name'] ?? '—')) ?></td>
     <td>
-      <a class="btn light" href="edit.php?id=<?= (int)$t['team_id'] ?>">Редагувати</a>
+      <?php if ($canEdit): ?>
+<a class="btn light" href="edit.php?id=<?= (int)$t['team_id'] ?>">Редагувати</a>
       <form class="inline" method="post" action="delete.php"
             onsubmit="return confirm('Видалити команду разом з повʼязаними записами?')">
         <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
         <input type="hidden" name="id" value="<?= (int)$t['team_id'] ?>">
         <button class="btn danger" type="submit">Видалити</button>
       </form>
+<?php endif; ?>
     </td>
   </tr>
   <?php endforeach; ?>

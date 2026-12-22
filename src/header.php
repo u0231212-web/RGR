@@ -1,4 +1,7 @@
 <?php
+declare(strict_types=1);
+require_once __DIR__ . '/auth.php';
+
 /** @var string $title */
 if (!function_exists('h')) {
     function h(?string $val): string
@@ -10,9 +13,7 @@ if (!function_exists('h')) {
 if (!function_exists('take_flash')) {
     function take_flash(): array
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            @session_start();
-        }
+        start_auth_session();
         $messages = $_SESSION['_flash'] ?? [];
         unset($_SESSION['_flash']);
         return is_array($messages) ? $messages : [];
@@ -20,6 +21,7 @@ if (!function_exists('take_flash')) {
 }
 
 $title = $title ?? 'Розділ';
+$authUser = current_user();
 ?>
 <!DOCTYPE html>
 <html lang="uk">
@@ -29,9 +31,11 @@ $title = $title ?? 'Розділ';
   <title><?= h($title) ?> — Premier League CRUD</title>
   <style>
     body{font-family:Calibri,"Segoe UI",Arial,sans-serif;margin:0;color:#1a1a1a;background:#fff}
-    header{background:#002D5D;color:#fff;padding:14px 24px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+    header{background:#002D5D;color:#fff;padding:14px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
     header a{color:#fff;text-decoration:none;font-weight:700}
     header a:hover{text-decoration:underline}
+    .auth-box{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px}
+    .auth-box .btn{padding:5px 10px;font-size:13px}
     main{max-width:980px;margin:24px auto;padding:0 20px}
     h1{color:#002D5D;border-left:5px solid #A59FCE;padding-left:12px;font-size:24px}
     table{width:100%;border-collapse:collapse;margin:14px 0}
@@ -58,6 +62,18 @@ $title = $title ?? 'Розділ';
   <a href="/Player/">Гравці</a>
   <a href="/Match/">Матчі</a>
   <a href="/Match_event/">Події матчу</a>
+  <div class="auth-box">
+    <?php if ($authUser): ?>
+      <span><?= h($authUser['username']) ?> (<?= h($authUser['role']) ?>)</span>
+      <form class="inline" method="post" action="/logout.php">
+        <?= csrf_input() ?>
+        <button class="btn light" type="submit">Вийти</button>
+      </form>
+    <?php else: ?>
+      <a href="/login.php">Увійти</a>
+      <a href="/register.php">Реєстрація</a>
+    <?php endif; ?>
+  </div>
 </header>
 <main>
 <?php foreach (take_flash() as $f): ?>

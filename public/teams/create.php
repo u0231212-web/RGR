@@ -2,6 +2,8 @@
 declare(strict_types=1);
 require __DIR__ . '/../../src/db.php';
 require __DIR__ . '/../../src/helpers.php';
+require_once __DIR__ . '/../../src/auth.php';
+require_role(['editor', 'admin']);
 
 $nextTeamId = (int)db()->query('SELECT COALESCE(MAX(team_id), 0) + 1 FROM Team')->fetchColumn();
 

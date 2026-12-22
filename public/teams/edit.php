@@ -2,6 +2,8 @@
 declare(strict_types=1);
 require __DIR__ . '/../../src/db.php';
 require __DIR__ . '/../../src/helpers.php';
+require_once __DIR__ . '/../../src/auth.php';
+require_role(['editor', 'admin']);
 
 $id = (int)($_GET['id'] ?? 0);
 $stmt = db()->prepare('SELECT team_id, name, city, stadium_id FROM Team WHERE team_id = ?');
