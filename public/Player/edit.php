@@ -16,14 +16,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data['first_name'] = trim((string)($_POST['first_name'] ?? ''));
     $data['last_name'] = trim((string)($_POST['last_name'] ?? ''));
     $data['position'] = trim((string)($_POST['position'] ?? ''));
-    $data['team_id'] = ($_POST['team_id'] ?? '') === '' ? null : (int)$_POST['team_id'];
-    
+    $rawTeamId = trim((string)($_POST['team_id'] ?? ''));
+    $teamId = $rawTeamId === '' ? null : (int)$rawTeamId;
+    $data['team_id'] = $rawTeamId === '' ? '' : $teamId;
+
+    if ($data['first_name'] === '') {
+        $errors['first_name'] = 'Вкажіть ім\'я гравця.';
+    } elseif (mb_strlen($data['first_name']) > 50) {
+        $errors['first_name'] = 'Ім\'я не може перевищувати 50 символів.';
+    }
+
+    if ($data['last_name'] === '') {
+        $errors['last_name'] = 'Вкажіть прізвище гравця.';
+    } elseif (mb_strlen($data['last_name']) > 50) {
+        $errors['last_name'] = 'Прізвище не може перевищувати 50 символів.';
+    }
+
+    if ($data['position'] !== '' && mb_strlen($data['position']) > 30) {
+        $errors['position'] = 'Позиція не може перевищувати 30 символів.';
+    }
+
     if (!$errors) {
         try {
-            $params = $data;
-            $params['id'] = $id;
-            $upd = $pdo->prepare("UPDATE `player` SET `first_name` = :first_name, `last_name` = :last_name, `position` = :position, `team_id` = :team_id WHERE `player_id` = :id");
-            $upd->execute($params);
+            $upd = $pdo->prepare(
+                "UPDATE `player` SET `first_name` = :first_name, `last_name` = :last_name, `position` = :position, `team_id` = :team_id WHERE `player_id` = :id"
+            );
+            $upd->execute([
+                ':first_name' => $data['first_name'],
+                ':last_name' => $data['last_name'],
+                ':position' => $data['position'] === '' ? null : $data['position'],
+                ':team_id' => $teamId,
+                ':id' => $id,
+            ]);
             flash('ok', 'Запис оновлено');
             redirect('index.php');
         } catch (PDOException $e) {
@@ -34,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-$title = 'Редагувати запис ? player';
+$title = 'Редагувати запис — player';
 require __DIR__ . '/../../src/header.php';
 ?>
 <h1>Редагувати запис #<?= $id ?> (player)</h1>

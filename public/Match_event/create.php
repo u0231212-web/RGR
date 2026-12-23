@@ -2,24 +2,58 @@
 require __DIR__ . '/../../src/db.php';
 require_once __DIR__ . '/../../src/helpers.php';
 $pdo = db();
-$opt_match_id = $pdo->query("SELECT m.`match_id` AS id, CONCAT("#", m.`match_id`, " — ", ht.`name`, " vs ", at.`name`) AS lbl FROM `Match` m LEFT JOIN `Team` ht ON ht.`team_id` = m.`home_team_id` LEFT JOIN `Team` at ON at.`team_id` = m.`away_team_id` ORDER BY m.`match_id` DESC")->fetchAll(PDO::FETCH_ASSOC);
-$opt_player_id = $pdo->query("SELECT `player_id` AS id, CONCAT(`first_name`, " ", `last_name`) AS lbl FROM `player` ORDER BY `last_name` ASC, `first_name` ASC")->fetchAll(PDO::FETCH_ASSOC);
+$opt_match_id = $pdo->query("SELECT m.`match_id` AS id, CONCAT(\"#\", m.`match_id`, \" — \", ht.`name`, \" vs \", at.`name`) AS lbl FROM `Match` m LEFT JOIN `Team` ht ON ht.`team_id` = m.`home_team_id` LEFT JOIN `Team` at ON at.`team_id` = m.`away_team_id` ORDER BY m.`match_id` DESC")->fetchAll(PDO::FETCH_ASSOC);
+$opt_player_id = $pdo->query("SELECT `player_id` AS id, CONCAT(`first_name`, \" \", `last_name`) AS lbl FROM `player` ORDER BY `last_name` ASC, `first_name` ASC")->fetchAll(PDO::FETCH_ASSOC);
 $data = ['match_id' => '', 'player_id' => '', 'event_type' => '', 'minute' => ''];
 $errors = [];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $data['match_id'] = ($_POST['match_id'] ?? '') === '' ? null : (int)$_POST['match_id'];
-    $data['player_id'] = ($_POST['player_id'] ?? '') === '' ? null : (int)$_POST['player_id'];
+    $rawMatchId = trim((string)($_POST['match_id'] ?? ''));
+    $rawPlayerId = trim((string)($_POST['player_id'] ?? ''));
+    $data['match_id'] = $rawMatchId === '' ? '' : (int)$rawMatchId;
+    $data['player_id'] = $rawPlayerId === '' ? '' : (int)$rawPlayerId;
     $data['event_type'] = trim((string)($_POST['event_type'] ?? ''));
-    $data['minute'] = ($_POST['minute'] ?? '') === '' ? null : (int)$_POST['minute'];
-    
+    $rawMinute = trim((string)($_POST['minute'] ?? ''));
+    $data['minute'] = $rawMinute === '' ? '' : (int)$rawMinute;
+
+    if ($data['match_id'] === '' || $data['match_id'] <= 0) {
+        $errors['match_id'] = 'Оберіть матч.';
+    }
+    if ($data['event_type'] === '') {
+        $errors['event_type'] = 'Вкажіть тип події (наприклад, goal, yellow_card).';
+    } elseif (mb_strlen($data['event_type']) > 50) {
+        $errors['event_type'] = 'Тип події не може перевищувати 50 символів.';
+    }
+    if ($rawMinute !== '' && ($data['minute'] < 0 || $data['minute'] > 130)) {
+        $errors['minute'] = 'Хвилина має бути в межах від 0 до 130.';
+    }
+
     if (!$errors) {
         try {
-            $stmt = $pdo->prepare("INSERT INTO `Match_event` (`match_id`, `player_id`, `event_type`, `minute`) VALUES (:match_id, :player_id, :event_type, :minute)");
-            $stmt->execute($data);
+            $pdo->beginTransaction();
+            $nextId = (int)$pdo->query(
+                'SELECT COALESCE(MAX(event_id), 0) + 1 FROM `Match_event` FOR UPDATE'
+            )->fetchColumn();
+
+            $stmt = $pdo->prepare(
+                'INSERT INTO `Match_event` (`event_id`, `match_id`, `player_id`, `event_type`, `minute`) VALUES (:event_id, :match_id, :player_id, :event_type, :minute)'
+            );
+            $stmt->execute([
+                ':event_id' => $nextId,
+                ':match_id' => $data['match_id'],
+                ':player_id' => $data['player_id'] === '' ? null : $data['player_id'],
+                ':event_type' => $data['event_type'],
+                ':minute' => $rawMinute === '' ? null : $data['minute'],
+            ]);
+            $pdo->commit();
+
             flash('ok', 'Запис додано');
             redirect('index.php');
         } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             $code = (int)($e->errorInfo[1] ?? 0);
             if ($code === 1062) { $errors['_db'] = 'Запис з таким унікальним значенням вже існує (помилка 1062).'; }
             elseif ($code === 1451 || $code === 1452) { $errors['_db'] = 'Некоректний зв\'язок з іншою таблицею або запис використовується.'; }
@@ -27,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-$title = 'Додати запис ? Match_event';
+$title = 'Додати запис — Match_event';
 require __DIR__ . '/../../src/header.php';
 ?>
 <h1>Додати запис (Match_event)</h1>

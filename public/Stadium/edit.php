@@ -13,14 +13,31 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $data['name'] = trim((string)($_POST['name'] ?? ''));
-    $data['capacity'] = ($_POST['capacity'] ?? '') === '' ? null : (int)$_POST['capacity'];
-    
+    $rawCapacity = trim((string)($_POST['capacity'] ?? ''));
+
+    if ($data['name'] === '') {
+        $errors['name'] = 'Вкажіть назву стадіону.';
+    } elseif (mb_strlen($data['name']) > 100) {
+        $errors['name'] = 'Назва не може перевищувати 100 символів.';
+    }
+
+    if ($rawCapacity === '') {
+        $data['capacity'] = null;
+    } elseif (!ctype_digit($rawCapacity) || (int)$rawCapacity <= 0) {
+        $errors['capacity'] = 'Місткість має бути додатним цілим числом.';
+        $data['capacity'] = $rawCapacity;
+    } else {
+        $data['capacity'] = (int)$rawCapacity;
+    }
+
     if (!$errors) {
         try {
-            $params = $data;
-            $params['id'] = $id;
             $upd = $pdo->prepare("UPDATE `Stadium` SET `name` = :name, `capacity` = :capacity WHERE `stadium_id` = :id");
-            $upd->execute($params);
+            $upd->execute([
+                ':name' => $data['name'],
+                ':capacity' => $data['capacity'],
+                ':id' => $id,
+            ]);
             flash('ok', 'Запис оновлено');
             redirect('index.php');
         } catch (PDOException $e) {
@@ -31,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-$title = 'Редагувати запис ? Stadium';
+$title = 'Редагувати запис — Stadium';
 require __DIR__ . '/../../src/header.php';
 ?>
 <h1>Редагувати запис #<?= $id ?> (Stadium)</h1>

@@ -14,6 +14,7 @@ $row = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$row) { http_response_code(404); exit('404'); }
 $data = $row;
 $errors = [];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $data['season_id'] = ($_POST['season_id'] ?? '') === '' ? null : (int)$_POST['season_id'];
@@ -23,13 +24,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data['match_date'] = trim((string)($_POST['match_date'] ?? ''));
     $data['home_score'] = ($_POST['home_score'] ?? '') === '' ? null : (int)$_POST['home_score'];
     $data['away_score'] = ($_POST['away_score'] ?? '') === '' ? null : (int)$_POST['away_score'];
-    
+
+    if ($data['home_team_id'] !== null && $data['away_team_id'] !== null && $data['home_team_id'] === $data['away_team_id']) {
+        $errors['away_team_id'] = 'Господарі та гості мають бути різними командами.';
+    }
+
     if (!$errors) {
         try {
-            $params = $data;
-            $params['id'] = $id;
-            $upd = $pdo->prepare("UPDATE `Match` SET `season_id` = :season_id, `home_team_id` = :home_team_id, `away_team_id` = :away_team_id, `stadium_id` = :stadium_id, `match_date` = :match_date, `home_score` = :home_score, `away_score` = :away_score WHERE `match_id` = :id");
-            $upd->execute($params);
+            $upd = $pdo->prepare(
+                "UPDATE `Match` SET `season_id` = :season_id, `home_team_id` = :home_team_id, `away_team_id` = :away_team_id, `stadium_id` = :stadium_id, `match_date` = :match_date, `home_score` = :home_score, `away_score` = :away_score WHERE `match_id` = :id"
+            );
+            $upd->execute([
+                ':season_id' => $data['season_id'],
+                ':home_team_id' => $data['home_team_id'],
+                ':away_team_id' => $data['away_team_id'],
+                ':stadium_id' => $data['stadium_id'],
+                ':match_date' => $data['match_date'] === '' ? null : $data['match_date'],
+                ':home_score' => $data['home_score'],
+                ':away_score' => $data['away_score'],
+                ':id' => $id,
+            ]);
             flash('ok', 'Запис оновлено');
             redirect('index.php');
         } catch (PDOException $e) {
@@ -40,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-$title = 'Редагувати запис ? Match';
+$title = 'Редагувати запис — Match';
 require __DIR__ . '/../../src/header.php';
 ?>
 <h1>Редагувати запис #<?= $id ?> (Match)</h1>

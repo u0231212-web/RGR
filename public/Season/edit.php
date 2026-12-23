@@ -13,13 +13,20 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $data['year'] = trim((string)($_POST['year'] ?? ''));
-    
+
+    if ($data['year'] === '') {
+        $errors['year'] = 'Вкажіть сезон (наприклад, 2026/2027).';
+    } elseif (mb_strlen($data['year']) > 20) {
+        $errors['year'] = 'Значення не може перевищувати 20 символів.';
+    }
+
     if (!$errors) {
         try {
-            $params = $data;
-            $params['id'] = $id;
             $upd = $pdo->prepare("UPDATE `Season` SET `year` = :year WHERE `season_id` = :id");
-            $upd->execute($params);
+            $upd->execute([
+                ':year' => $data['year'],
+                ':id' => $id,
+            ]);
             flash('ok', 'Запис оновлено');
             redirect('index.php');
         } catch (PDOException $e) {
@@ -30,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-$title = 'Редагувати запис ? Season';
+$title = 'Редагувати запис — Season';
 require __DIR__ . '/../../src/header.php';
 ?>
 <h1>Редагувати запис #<?= $id ?> (Season)</h1>
