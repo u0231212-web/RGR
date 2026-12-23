@@ -52,6 +52,10 @@ $authUser = current_user();
     .err-text{color:#B3261E;font-size:14px}
     form.inline{display:inline}
     .pager a{margin-right:8px}
+    @media print{
+      header,.auth-box,.btn,form{display:none!important}
+      main{max-width:100%;margin:0;padding:0}
+    }
   </style>
 </head>
 <body>
@@ -62,6 +66,7 @@ $authUser = current_user();
   <a href="/Player/">Гравці</a>
   <a href="/Match/">Матчі</a>
   <a href="/Match_event/">Події матчу</a>
+  <a href="/reports/">Звіти</a>
   <div class="auth-box">
     <?php if ($authUser): ?>
       <span><?= h($authUser['username']) ?> (<?= h($authUser['role']) ?>)</span>
