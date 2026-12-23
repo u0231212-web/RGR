@@ -2,8 +2,8 @@
 require __DIR__ . '/../../src/db.php';
 require_once __DIR__ . '/../../src/helpers.php';
 $pdo = db();
-$opt_match_id = $pdo->query("SELECT `match_id` AS id, `match_id` AS lbl FROM `Match` ORDER BY 2 ASC")->fetchAll(PDO::FETCH_ASSOC);
-$opt_player_id = $pdo->query("SELECT `player_id` AS id, `player_id` AS lbl FROM `player` ORDER BY 2 ASC")->fetchAll(PDO::FETCH_ASSOC);
+$opt_match_id = $pdo->query("SELECT m.`match_id` AS id, CONCAT("#", m.`match_id`, " — ", ht.`name`, " vs ", at.`name`) AS lbl FROM `Match` m LEFT JOIN `Team` ht ON ht.`team_id` = m.`home_team_id` LEFT JOIN `Team` at ON at.`team_id` = m.`away_team_id` ORDER BY m.`match_id` DESC")->fetchAll(PDO::FETCH_ASSOC);
+$opt_player_id = $pdo->query("SELECT `player_id` AS id, CONCAT(`first_name`, " ", `last_name`) AS lbl FROM `player` ORDER BY `last_name` ASC, `first_name` ASC")->fetchAll(PDO::FETCH_ASSOC);
 $data = ['match_id' => '', 'player_id' => '', 'event_type' => '', 'minute' => ''];
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
