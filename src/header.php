@@ -61,11 +61,11 @@ $authUser = current_user();
 <body>
 <header>
   <a href="/teams/">Команди</a>
-  <a href="/Stadium/">Стадіони</a>
-  <a href="/Season/">Сезони</a>
-  <a href="/Player/">Гравці</a>
-  <a href="/Match/">Матчі</a>
-  <a href="/Match_event/">Події матчу</a>
+  <a href="/stadium/">Стадіони</a>
+  <a href="/season/">Сезони</a>
+  <a href="/player/">Гравці</a>
+  <a href="/match/">Матчі</a>
+  <a href="/match_event/">Події матчу</a>
   <a href="/reports/">Звіти</a>
   <div class="auth-box">
     <?php if ($authUser): ?>

@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../src/helpers.php';
 $pdo = db();
 $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 if ($id <= 0) { http_response_code(404); exit('404'); }
-$stmt = $pdo->prepare("SELECT * FROM `Stadium` WHERE `stadium_id` = :id");
+$stmt = $pdo->prepare("SELECT * FROM `Стадіон` WHERE `stadium_id` = :id");
 $stmt->execute([':id' => $id]);
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$row) { http_response_code(404); exit('404'); }
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$errors) {
         try {
-            $upd = $pdo->prepare("UPDATE `Stadium` SET `name` = :name, `capacity` = :capacity WHERE `stadium_id` = :id");
+            $upd = $pdo->prepare("UPDATE `Стадіон` SET `name` = :name, `capacity` = :capacity WHERE `stadium_id` = :id");
             $upd->execute([
                 ':name' => $data['name'],
                 ':capacity' => $data['capacity'],

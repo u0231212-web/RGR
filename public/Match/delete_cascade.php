@@ -5,7 +5,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('405'
 csrf_check();
 $id = (int)($_POST['id'] ?? 0);
 $simulateFail = !empty($_POST['simulate_fail']);
-if ($id <= 0) { flash('err', '??????????? ID ?????'); redirect('index.php'); }
+if ($id <= 0) { flash('err', 'Некоректний ID матчу'); redirect('index.php'); }
 $pdo = db();
 $pdo->beginTransaction();
 try {
@@ -14,7 +14,7 @@ try {
     $deletedEventsCount = $delEvents->rowCount();
 
     if ($simulateFail) {
-        throw new RuntimeException('???????? ???? ??? ??? ????????? ??????????');
+        throw new RuntimeException('Помилка каскадного видалення матчу');
     }
 
     $delMatch = $pdo->prepare("DELETE FROM `Match` WHERE `match_id` = :id");

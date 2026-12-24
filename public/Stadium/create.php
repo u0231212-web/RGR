@@ -32,11 +32,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $pdo->beginTransaction();
             $nextId = (int)$pdo->query(
-                'SELECT COALESCE(MAX(stadium_id), 0) + 1 FROM `Stadium` FOR UPDATE'
+                'SELECT COALESCE(MAX(stadium_id), 0) + 1 FROM `Стадіон` FOR UPDATE'
             )->fetchColumn();
 
             $stmt = $pdo->prepare(
-                'INSERT INTO `Stadium` (`stadium_id`, `name`, `capacity`) VALUES (:stadium_id, :name, :capacity)'
+                'INSERT INTO `Стадіон` (`stadium_id`, `name`, `capacity`) VALUES (:stadium_id, :name, :capacity)'
             );
             $stmt->execute([
                 ':stadium_id' => $nextId,

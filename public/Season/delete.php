@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../src/helpers.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('405'); }
 csrf_check();
 $id = (int)($_POST['id'] ?? 0);
-if ($id <= 0) { flash('err', '??????????? ID'); redirect('index.php'); }
+if ($id <= 0) { flash('err', 'Некоректний ID сезону'); redirect('index.php'); }
 try {
     $stmt = db()->prepare("DELETE FROM `Season` WHERE `season_id` = :id");
     $stmt->execute([':id' => $id]);

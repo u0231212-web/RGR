@@ -16,7 +16,7 @@ if ($q !== '') {
     $params[':q']   = '%' . $q . '%';
 }
 
-$countStmt = $pdo->prepare("SELECT COUNT(*) FROM `Stadium` t" . $whereSql);
+$countStmt = $pdo->prepare("SELECT COUNT(*) FROM `Стадіон` t" . $whereSql);
 $countStmt->execute($params);
 $total  = (int)$countStmt->fetchColumn();
 $pages  = max(1, (int)ceil($total / $perPage));
@@ -24,7 +24,7 @@ $page   = min($page, $pages);
 $offset = ($page - 1) * $perPage;
 
 $stmt = $pdo->prepare(
-    "SELECT t.* FROM `Stadium` t"
+    "SELECT t.* FROM `Стадіон` t"
     . $whereSql
     . " ORDER BY t.`stadium_id` DESC LIMIT :limit OFFSET :offset"
 );

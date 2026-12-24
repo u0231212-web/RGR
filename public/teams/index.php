@@ -19,7 +19,7 @@ if ($q !== '') {
 $stmt = db()->prepare(
     'SELECT COUNT(*)
        FROM Team t
-       LEFT JOIN `Stadium` s ON s.stadium_id = t.stadium_id'
+       LEFT JOIN `Стадіон` s ON s.stadium_id = t.stadium_id'
     . $whereSql
 );
 $stmt->execute($params);
@@ -30,7 +30,7 @@ $page  = min($page, $pages);
 $stmt = db()->prepare(
     'SELECT t.team_id, t.name, t.city, t.stadium_id, s.name AS stadium_name
        FROM Team t
-       LEFT JOIN `Stadium` s ON s.stadium_id = t.stadium_id'
+       LEFT JOIN `Стадіон` s ON s.stadium_id = t.stadium_id'
     . $whereSql
     . ' ORDER BY t.team_id ASC
       LIMIT :limit OFFSET :offset'

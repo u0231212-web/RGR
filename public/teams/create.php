@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$stadiums = db()->query('SELECT stadium_id, name FROM `Stadium` ORDER BY name ASC')->fetchAll();
+$stadiums = db()->query('SELECT stadium_id, name FROM `Стадіон` ORDER BY name ASC')->fetchAll();
 $isEdit   = false;
 $title    = 'Нова команда';
 require __DIR__ . '/../../src/header.php';
