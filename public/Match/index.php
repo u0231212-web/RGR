@@ -9,10 +9,10 @@ $q       = trim((string)($_GET['q'] ?? ''));
 $page    = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 10;
 
-$joinsSql = ' FROM `Стадіон` t '
-    . 'LEFT JOIN `Стадіон` r1 ON t.`season_id` = r1.`season_id` '
-    . 'LEFT JOIN `Стадіон` r2 ON t.`home_team_id` = r2.`team_id` '
-    . 'LEFT JOIN `Стадіон` r3 ON t.`away_team_id` = r3.`team_id` '
+$joinsSql = ' FROM `Match` t '
+    . 'LEFT JOIN `Season` r1 ON t.`season_id` = r1.`season_id` '
+    . 'LEFT JOIN `Team` r2 ON t.`home_team_id` = r2.`team_id` '
+    . 'LEFT JOIN `Team` r3 ON t.`away_team_id` = r3.`team_id` '
     . 'LEFT JOIN `Стадіон` r4 ON t.`stadium_id` = r4.`stadium_id`';
 
 $whereSql = '';
