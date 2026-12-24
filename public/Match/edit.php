@@ -2,9 +2,9 @@
 require __DIR__ . '/../../src/db.php';
 require_once __DIR__ . '/../../src/helpers.php';
 $pdo = db();
-$opt_season_id = $pdo->query("SELECT `season_id` AS id, `year` AS lbl FROM ``Season`` ORDER BY 2 ASC")->fetchAll(PDO::FETCH_ASSOC);
-$opt_home_team_id = $pdo->query("SELECT `team_id` AS id, `name` AS lbl FROM ``Team`` ORDER BY 2 ASC")->fetchAll(PDO::FETCH_ASSOC);
-$opt_away_team_id = $pdo->query("SELECT `team_id` AS id, `name` AS lbl FROM ``Team`` ORDER BY 2 ASC")->fetchAll(PDO::FETCH_ASSOC);
+$opt_season_id = $pdo->query("SELECT `season_id` AS id, `year` AS lbl FROM `Season` ORDER BY 2 ASC")->fetchAll(PDO::FETCH_ASSOC);
+$opt_home_team_id = $pdo->query("SELECT `team_id` AS id, `name` AS lbl FROM `Team` ORDER BY 2 ASC")->fetchAll(PDO::FETCH_ASSOC);
+$opt_away_team_id = $pdo->query("SELECT `team_id` AS id, `name` AS lbl FROM `Team` ORDER BY 2 ASC")->fetchAll(PDO::FETCH_ASSOC);
 $opt_stadium_id = $pdo->query("SELECT `stadium_id` AS id, `name` AS lbl FROM `Стадіон` ORDER BY 2 ASC")->fetchAll(PDO::FETCH_ASSOC);
 $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 if ($id <= 0) { http_response_code(404); exit('404'); }
